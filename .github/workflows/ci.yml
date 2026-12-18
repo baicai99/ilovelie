@@ -2,66 +2,71 @@ name: CI
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [master, main, 'feat/**']
   pull_request:
-    branches: [ main ]
+    branches: [master, main]
 
 jobs:
-  test:
+  quality:
+    name: Typecheck, Lint, Unit Tests & Bundle
     runs-on: ubuntu-latest
-
     strategy:
       matrix:
-        node-version: [18.x, 20.x]
-
+        node-version: [20.x, 22.x]
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run check-types
+      - run: npm run lint
+      - run: npm run test:coverage
+      - run: npm run package
 
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v4
-      with:
-        node-version: ${{ matrix.node-version }}
-        cache: 'npm'
+  integration:
+    name: VS Code Host Integration (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    needs: quality
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: 'npm'
+      - run: npm ci
+      - name: Run integration tests (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run test:integration
+      - name: Run integration tests (macOS / Windows)
+        if: runner.os != 'Linux'
+        run: npm run test:integration
 
-    - name: Install dependencies
-      run: npm ci
-
-    - name: Run linter
-      run: npm run lint
-
-    - name: Check types
-      run: npm run check-types
-
-    - name: Compile
-      run: npm run compile
-
-    - name: Run tests
-      run: xvfb-run -a npm test
-      if: runner.os == 'Linux'
-
-  package:
+  package-check:
+    name: VSIX Packaging & Budget Verification
     runs-on: ubuntu-latest
-    needs: test
-
+    needs: quality
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-
-    - name: Use Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '20.x'
-        cache: 'npm'
-
-    - name: Install dependencies
-      run: npm ci
-
-    - name: Package extension
-      run: npm run package
-
-    - name: Upload package
-      uses: actions/upload-artifact@v4
-      with:
-        name: extension-package
-        path: '*.vsix'
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run package
+      - run: npx vsce ls
+      - run: npx vsce package --no-dependencies --out ilovelie-ci.vsix
+      - name: Verify VSIX size budget (<= 400 KB)
+        run: |
+          SIZE=$(stat -c%s ilovelie-ci.vsix)
+          echo "VSIX size: ${SIZE} bytes"
+          test "${SIZE}" -le 409600
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ilovelie-vsix
+          path: ilovelie-ci.vsix

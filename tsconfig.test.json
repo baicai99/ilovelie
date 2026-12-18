@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "test/integration",
+    "outDir": "out/integration",
+    "noEmit": false
+  },
+  "include": [
+    "test/integration/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "out",
+    "test/unit"
+  ]
+}

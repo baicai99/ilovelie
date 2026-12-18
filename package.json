@@ -1,9 +1,10 @@
 {
   "name": "ilovelie",
-  "displayName": "我爱撒谎",
-  "description": "一个可以对代码注释撒谎的VS Code插件，让代码只有你可以维护！",
-  "version": "1.1.0",
+  "displayName": "我爱撒谎 (I Love Lie)",
+  "description": "面向代码注释的可逆语义伪装引擎 —— 支持全主流大模型与本地模型、状态机多语言解析与无损真假切换的 VS Code 插件。",
+  "version": "2.0.0",
   "publisher": "baicai99",
+  "icon": "icon.png",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -14,234 +15,291 @@
   },
   "homepage": "https://github.com/baicai99/ilovelie#readme",
   "engines": {
-    "vscode": "^1.100.0"
+    "vscode": "^1.93.0",
+    "node": ">=20.0.0"
   },
   "categories": [
-    "Other"
+    "Other",
+    "Programming Languages",
+    "AI"
   ],
   "keywords": [
     "comments",
     "lie",
     "obfuscation",
-    "code-protection"
+    "ai",
+    "openai",
+    "claude",
+    "gemini",
+    "ollama",
+    "vscode-lm"
   ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "在受限工作区中仅允许本地字典替换与状态预览，远程 AI 请求与配置修改需在受信任工作区执行。"
+    }
+  },
   "activationEvents": [
-    "*"
+    "onStartupFinished"
   ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "ilovelie.replaceComment",
-        "title": "手动替换注释",
+        "command": "ilovelie.lie.selection",
+        "title": "替换选中/光标注释",
         "category": "我爱撒谎"
       },
       {
-        "command": "ilovelie.replaceSelectedComment",
-        "title": "手动替换",
+        "command": "ilovelie.lie.document",
+        "title": "批量/多选替换注释",
         "category": "我爱撒谎"
       },
       {
-        "command": "ilovelie.dictionaryReplaceComments",
-        "title": "批量-字典替换注释",
+        "command": "ilovelie.truth.toggle",
+        "title": "切换真话/假话",
         "category": "我爱撒谎"
       },
       {
-        "command": "ilovelie.selectiveDictionaryReplace",
-        "title": "多选-字典替换",
+        "command": "ilovelie.truth.restoreSingle",
+        "title": "还原单条注释真话",
         "category": "我爱撒谎"
       },
       {
-        "command": "ilovelie.toggleCommentVisibility",
-        "title": "切换注释显示/隐藏",
+        "command": "ilovelie.visibility.toggle",
+        "title": "切换注释视觉隐藏",
         "category": "我爱撒谎"
       },
       {
-        "command": "ilovelie.aiReplaceSelectedComment",
-        "title": "AI替换选中注释",
+        "command": "ilovelie.config.open",
+        "title": "打开 AI 与规则配置中心",
         "category": "我爱撒谎"
       },
       {
-        "command": "ilovelie.aiBatchReplaceComments",
-        "title": "批量-AI替换注释",
+        "command": "ilovelie.ledger.manage",
+        "title": "管理假话账本与状态",
         "category": "我爱撒谎"
       },
       {
-        "command": "ilovelie.aiSelectiveReplaceComments",
-        "title": "多选-AI替换",
+        "command": "ilovelie.ai.switchProfile",
+        "title": "切换 AI 模型配置",
         "category": "我爱撒谎"
-      },
+      }
+    ],
+    "submenus": [
       {
-        "command": "ilovelie.configureAI",
-        "title": "🤖 打开AI配置中心",
-        "category": "我爱撒谎"
-      },
-      {
-        "command": "ilovelie.toggleTruthState",
-        "title": "🔄 切换真话/假话",
-        "category": "我爱撒谎"
-      },
-      {
-        "command": "ilovelie.showCurrentStatus",
-        "title": "📊 显示当前状态",
-        "category": "我爱撒谎"
-      },
-      {
-        "command": "ilovelie.rewriteReplace",
-        "title": "重写-替换注释",
-        "category": "我爱撒谎"
+        "id": "ilovelie.editorMenu",
+        "label": "我爱撒谎"
       }
     ],
     "menus": {
       "editor/context": [
         {
-          "command": "ilovelie.replaceSelectedComment",
-          "group": "z_ilovelie@1"
-        },
-        {
-          "command": "ilovelie.aiReplaceSelectedComment",
-          "group": "z_ilovelie@2"
-        },
-        {
-          "command": "ilovelie.dictionaryReplaceComments",
-          "group": "z_ilovelie@5"
-        },
-        {
-          "command": "ilovelie.selectiveDictionaryReplace",
-          "group": "z_ilovelie@6"
-        },
-        {
-          "command": "ilovelie.aiBatchReplaceComments",
-          "group": "z_ilovelie@9"
-        },
-        {
-          "command": "ilovelie.aiSelectiveReplaceComments",
-          "group": "z_ilovelie@10"
-        },
-        {
-          "command": "ilovelie.toggleCommentVisibility",
-          "group": "z_ilovelie@13"
-        },
-        {
-          "command": "ilovelie.toggleTruthState",
-          "group": "z_ilovelie@14"
-        },
-        {
-          "command": "ilovelie.showCurrentStatus",
-          "group": "z_ilovelie@15"
-        },
-        {
-          "command": "ilovelie.configureAI",
-          "group": "z_ilovelie@16"
+          "submenu": "ilovelie.editorMenu",
+          "group": "z_ilovelie",
+          "when": "editorTextFocus"
         }
       ],
-      "commandPalette": [
+      "ilovelie.editorMenu": [
         {
-          "command": "ilovelie.replaceComment"
+          "command": "ilovelie.lie.selection",
+          "group": "1_replace@1",
+          "when": "!editorReadonly"
         },
         {
-          "command": "ilovelie.replaceSelectedComment"
+          "command": "ilovelie.lie.document",
+          "group": "1_replace@2",
+          "when": "!editorReadonly"
         },
         {
-          "command": "ilovelie.dictionaryReplaceComments"
+          "command": "ilovelie.truth.toggle",
+          "group": "2_truth@1",
+          "when": "!editorReadonly"
         },
         {
-          "command": "ilovelie.selectiveDictionaryReplace"
+          "command": "ilovelie.truth.restoreSingle",
+          "group": "2_truth@2",
+          "when": "!editorReadonly"
         },
         {
-          "command": "ilovelie.toggleCommentVisibility"
+          "command": "ilovelie.visibility.toggle",
+          "group": "3_view@1"
         },
         {
-          "command": "ilovelie.aiReplaceSelectedComment"
+          "command": "ilovelie.ledger.manage",
+          "group": "3_view@2"
         },
         {
-          "command": "ilovelie.aiBatchReplaceComments"
+          "command": "ilovelie.ai.switchProfile",
+          "group": "4_config@1"
         },
         {
-          "command": "ilovelie.aiSelectiveReplaceComments"
-        },
-        {
-          "command": "ilovelie.configureAI"
-        },
-        {
-          "command": "ilovelie.rewriteReplace"
+          "command": "ilovelie.config.open",
+          "group": "4_config@2"
         }
       ]
     },
+    "keybindings": [
+      {
+        "command": "ilovelie.lie.selection",
+        "key": "ctrl+alt+l a",
+        "mac": "cmd+alt+l a",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "ilovelie.lie.document",
+        "key": "ctrl+alt+l d",
+        "mac": "cmd+alt+l d",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "ilovelie.truth.toggle",
+        "key": "ctrl+alt+l t",
+        "mac": "cmd+alt+l t",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "ilovelie.visibility.toggle",
+        "key": "ctrl+alt+l h",
+        "mac": "cmd+alt+l h",
+        "when": "editorTextFocus"
+      }
+    ],
     "configuration": {
-      "title": "我爱撒谎",
+      "title": "我爱撒谎 (I Love Lie)",
       "properties": {
-        "ilovelie.openaiApiKey": {
+        "ilovelie.ai.activeProfileId": {
+          "type": "string",
+          "default": "vscode-lm-default",
+          "description": "当前激活的 AI 模型配置 Profile ID（密钥保存在系统 SecretStorage，不存于此文件）。",
+          "scope": "application"
+        },
+        "ilovelie.ai.style": {
+          "type": "string",
+          "enum": [
+            "plausible-tech",
+            "cross-domain",
+            "academic",
+            "humorous",
+            "custom"
+          ],
+          "enumDescriptions": [
+            "一本正经胡说八道（高可信技术术语伪装）",
+            "跨界误导（用完全无关领域的专业术语描述）",
+            "过度学术化（论文式复杂表达）",
+            "黑色幽默 / 甩锅历史遗留",
+            "使用自定义 System Prompt"
+          ],
+          "default": "plausible-tech",
+          "description": "AI 生成假话注释的风格预设。",
+          "scope": "application"
+        },
+        "ilovelie.ai.outputLanguage": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "zh-CN",
+            "en"
+          ],
+          "default": "auto",
+          "description": "AI 输出语言（auto 自动跟随原注释语言）。",
+          "scope": "application"
+        },
+        "ilovelie.ai.batchChunkSize": {
+          "type": "integer",
+          "default": 20,
+          "minimum": 5,
+          "maximum": 50,
+          "description": "批量 AI 替换时单个分片最多包含的注释条数。",
+          "scope": "application"
+        },
+        "ilovelie.ai.maxConcurrency": {
+          "type": "integer",
+          "default": 2,
+          "minimum": 1,
+          "maximum": 6,
+          "description": "批量 AI 替换的最大并发请求数。",
+          "scope": "application"
+        },
+        "ilovelie.ai.requestTimeoutMs": {
+          "type": "integer",
+          "default": 45000,
+          "minimum": 5000,
+          "maximum": 180000,
+          "description": "单次 AI 请求超时时间（毫秒）。",
+          "scope": "application"
+        },
+        "ilovelie.ai.customSystemPrompt": {
           "type": "string",
           "default": "",
-          "description": "OpenAI API Key（用于AI撒谎功能）",
+          "description": "当风格设为 custom 或需要补充额外约束时的自定义系统指令。",
           "scope": "application"
         },
-        "ilovelie.openaiBaseURL": {
-          "type": "string",
-          "default": "https://api.openai.com/v1",
-          "description": "OpenAI API Base URL（支持代理或其他兼容服务）",
-          "scope": "application"
+        "ilovelie.parser.preserveDirectives": {
+          "type": "boolean",
+          "default": true,
+          "description": "自动跳过 @ts-ignore、eslint-disable、# noqa、//go:generate、SPDX License 等编译器与工具指令注释。",
+          "scope": "resource"
         },
-        "ilovelie.openaiModel": {
-          "type": "string",
-          "default": "gpt-4o-mini",
-          "description": "使用的OpenAI模型（如 gpt-4o-mini, gpt-4, gpt-3.5-turbo 等）",
+        "ilovelie.ui.showLieDecorations": {
+          "type": "boolean",
+          "default": true,
+          "description": "在编辑器中为处于假话状态的注释显示轻量下划线标记。",
+          "scope": "window"
+        },
+        "ilovelie.ui.showTruthOnHover": {
+          "type": "boolean",
+          "default": true,
+          "description": "鼠标悬停在假话注释上时，通过 Hover 浮窗预览原始真话并提供快捷还原链接。",
+          "scope": "window"
+        },
+        "ilovelie.dictionary.customEntries": {
+          "type": "object",
+          "default": {},
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "description": "自定义离线字典条目，格式为 { \"关键词\": [\"假话1\", \"假话2\"] }。",
           "scope": "application"
         }
       }
-    },
-    "keybindings": [
-      {
-        "command": "ilovelie.toggleCommentVisibility",
-        "key": "ctrl+shift+h",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "ilovelie.toggleTruthState",
-        "key": "ctrl+shift+t",
-        "when": "editorTextFocus"
-      },
-      {
-        "command": "ilovelie.aiReplaceSelectedComment",
-        "key": "ctrl+shift+a",
-        "when": "editorTextFocus && editorHasSelection"
-      },
-      {
-        "command": "ilovelie.replaceSelectedComment",
-        "key": "ctrl+shift+r",
-        "when": "editorTextFocus && editorHasSelection"
-      }
-    ]
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run package",
     "compile": "npm run check-types && npm run lint && node esbuild.js",
-    "watch": "npm-run-all -p watch:*",
+    "package": "npm run check-types && npm run lint && node esbuild.js --production",
+    "vsix": "npm run package && npx vsce package --no-dependencies",
+    "watch": "npm-run-all2 -p watch:*",
     "watch:esbuild": "node esbuild.js --watch",
     "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
-    "package": "npm run check-types && npm run lint && node esbuild.js --production",
-    "compile-tests": "tsc -p . --outDir out",
-    "watch-tests": "tsc -p . -w --outDir out",
-    "pretest": "npm run compile-tests && npm run compile && npm run lint",
     "check-types": "tsc --noEmit",
-    "lint": "eslint src",
-    "test": "vscode-test"
+    "lint": "eslint src test --max-warnings=0",
+    "test:unit": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "compile-tests": "tsc -p tsconfig.test.json",
+    "test:integration": "npm run compile-tests && npm run compile && vscode-test",
+    "test": "npm run test:unit",
+    "smoke:live": "npx esbuild scripts/live-smoke.ts --bundle --platform=node --target=node20 --format=cjs | node"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
-    "@types/node": "20.x",
-    "@types/vscode": "^1.100.0",
+    "@types/node": "^22.15.0",
+    "@types/vscode": "^1.93.0",
     "@typescript-eslint/eslint-plugin": "^8.31.1",
     "@typescript-eslint/parser": "^8.31.1",
-    "@vscode/test-cli": "^0.0.10",
-    "@vscode/test-electron": "^2.5.2",
+    "@vitest/coverage-v8": "^3.1.1",
+    "@vscode/test-cli": "^0.0.16",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^3.3.2",
     "esbuild": "^0.25.3",
     "eslint": "^9.25.1",
-    "npm-run-all": "^4.1.5",
-    "typescript": "^5.8.3"
-  },
-  "dependencies": {
-    "openai": "^4.103.0"
+    "npm-run-all2": "^7.0.2",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.1"
   }
 }
